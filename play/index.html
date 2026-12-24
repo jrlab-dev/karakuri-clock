@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>時計をつくる｜からくり時計こうぼう</title>
+<link rel="canonical" href="https://karakuri.jr-genius.jp/play/">
+<meta property="og:title" content="からくり時計こうぼう"><meta property="og:type" content="website"><meta property="og:image" content="https://karakuri.jr-genius.jp/assets/ogp.jpg"><meta property="og:url" content="https://karakuri.jr-genius.jp/play/"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="鳩時計、文字板が割れる時計、のびる時計塔。しかけを自由に組み合わせて、自分だけのからくり時計を作るゲームです。カノンや四季の春など、クラシック曲も、お気に入りのぬいぐるみの写真も使えます。">
+<meta name="theme-color" content="#5a3a30">
+<link rel="icon" href="/favicon-96.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="からくり時計">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css?v=9">
+</head>
+<body data-view="build">
+<header>
+  <h1><a href="/">からくり時計こうぼう</a></h1>
+  <button id="secret-open" type="button">ひみつ <b id="secret-count">0/10</b></button>
+  <button id="shelf-open" type="button">たな</button>
+</header>
+<main id="stage">
+  <canvas id="clock" role="img" aria-label="つくっている からくり時計"></canvas>
+  <div id="slots"></div>
+  <button id="push" type="button" aria-label="とけいの ボタン。おすと からくりが うごきます"></button>
+  <div id="stand-bar"><p id="stand-note" hidden>がめんが きえるときは、せっていの じどうロックを「なし」に してください。</p><button id="stand-end" type="button">おわる</button></div>
+  <p id="stand-sound">がめんに ふれると おとも なります</p>
+</main>
+<section id="tools" aria-label="どうぐ">
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="body">ほんたい</button>
+    <button role="tab" data-tab="parts">しかけ</button>
+    <button role="tab" data-tab="pals">なかま</button>
+    <button role="tab" data-tab="order">じゅんばん</button>
+    <button role="tab" data-tab="look">おと・いろ</button>
+  </div>
+  <div id="tray" role="tabpanel"></div>
+  <p id="caption" aria-live="polite" hidden></p>
+</section>
+<footer>
+  <button id="run" type="button" class="main">うごかす</button>
+  <button id="keep" type="button">たなに かざる</button>
+</footer>
+<div id="display-bar">
+  <p><b id="display-name"></b><span id="display-next"></span></p>
+  <button id="display-run" type="button" class="main">うごかす</button>
+  <button id="display-stand" type="button">おきどけい</button>
+  <button id="display-edit" type="button">なおす</button>
+  <button id="display-shelf" type="button">たなへ</button>
+</div>
+<section id="shelf" aria-label="とけいの たな">
+  <div class="shelf-head"><h2>とけいの たな</h2><button id="shelf-close" type="button">もどる</button></div>
+  <div class="shelf-body">
+    <button id="shelf-new" type="button" class="main">＋ あたらしく つくる</button>
+    <h3>じぶんの とけい</h3><div id="mine" class="cards"></div>
+    <h3>みほん</h3><div id="samples" class="cards"></div>
+  </div>
+</section>
+<dialog id="dialog"><form method="dialog"></form></dialog>
+<noscript>このゲームは JavaScript を有効にすると遊べます。</noscript>
+<script src="draw.js?v=5"></script>
+<script src="draw2.js?v=3"></script>
+<script src="songs.js?v=2"></script>
+<script src="sound.js?v=3"></script>
+<script src="body.js?v=6"></script>
+<script src="app.js?v=8"></script>
+<script src="pals.js?v=7"></script>
+<script src="wall.js?v=1"></script>
+<script src="stand.js?v=8"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+MediaPipe Tasks Vision 1.1.1
+Copyright The MediaPipe Authors. Apache License 2.0.
+Source: https://www.npmjs.com/package/@mediapipe/tasks-vision/v/1.1.1
+License: MEDIAPIPE-LICENSE.txt
+
+MagicTouch interactive segmentation model. Apache License 2.0.
+https://developers.google.com/edge/mediapipe/solutions/vision/interactive_segmenter
+
+Use: cutting out a photo chosen by the player, on the player's own device. Photos are never sent anywhere.
