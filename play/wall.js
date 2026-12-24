@@ -57,7 +57,7 @@ function drawWall(c, w, h, f, d, now, moving, t, it = wall) {
   }
   const sheet = castShade(d, now, moving, t), at = (dx, dy, a) => { c.globalAlpha = a; c.drawImage(sheet, f.x + (dx - 80) * f.s, f.y + (dy - 100) * f.s, 560 * f.s, 760 * f.s); c.globalAlpha = 1; };
   at(4, 5, 0.3); at(13, 19, 0.3);
-  if (d.body !== 'chalet' && it.shelf) wallShelf(c, f);
+  if (!BODIES[d.body].hang && it.shelf) wallShelf(c, f);
 }
 
 // えらぶ・あわせる
@@ -101,7 +101,7 @@ function fitWall(it) {
     paint(); keepIn();
   };
   view.onpointerup = view.onpointercancel = (e) => { fingers.delete(e.pointerId); gap = 0; };
-  const shelf = el('button', { type: 'button', className: 'wide', hidden: shown.body === 'chalet' }), name = () => { shelf.textContent = it.shelf ? 'たなの いたを けす' : 'たなの いたを つける'; };
+  const shelf = el('button', { type: 'button', className: 'wide', hidden: Boolean(BODIES[shown.body].hang) }), name = () => { shelf.textContent = it.shelf ? 'たなの いたを けす' : 'たなの いたを つける'; };
   shelf.onclick = () => { it.shelf = !it.shelf; name(); paint(); }; name(); paint(); keepIn();
   const link = (textContent, run) => el('button', { type: 'button', textContent, onclick: () => { $('dialog').close(); run(); } });
   ask('かべに あわせる', [el('p', { className: 'tip', textContent: 'しゃしんを ゆびで うごかして、ほんものの かべに あわせてください。' }), view, zoom, slide('あかるさ', 'light', 40, 130, 1), slide('いろあい', 'warm', -60, 60, 1), shelf,

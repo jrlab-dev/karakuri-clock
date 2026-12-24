@@ -43,6 +43,8 @@ main > section:not(.hero), article { max-width: 1000px; margin: auto; padding: 4
 .bodies h2 { text-align: center; }
 .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin: 22px 0; } figure { margin: 0; } figcaption { text-align: center; font-size: 15px; } .three b { display: block; font-size: 18px; }
 .three img { width: min(100%, 270px); margin: auto; }
+.plain { margin: 34px 0 26px; text-align: center; } .plain h3 { margin: 0 0 4px; font-size: clamp(20px, 5vw, 27px); } .plain h3 span { display: inline-block; } .plain p { margin: 0; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 340px)); justify-content: center; gap: 30px; margin-top: 10px; } .two b { display: block; font-size: 18px; }
 .plus { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin: 34px 0 0; padding: 24px 0 0; list-style: none; border-top: 2px dotted #cfae7d; } .plus b { display: block; font-size: 19px; }
 .pair { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 30px; margin-top: 20px; } .pair.even { grid-template-columns: 1fr 1fr; gap: 16px; }
 .pair img, article > figure img { border-radius: 14px; }
@@ -62,7 +64,7 @@ footer { padding: 22px 20px 30px; font-size: 14px; text-align: center; color: #f
   body { font-size: 16px; }
   .top { flex-wrap: wrap; } .top nav { order: 3; width: 100%; font-size: 14px; } .top nav a { padding: 4px 0; }
   .hero-in { grid-template-columns: 1fr; gap: 12px; padding-top: 22px; text-align: center; } .hero .lead { margin: .7em 0 1em; font-size: 16px; } .hero .lead br { display: none; } .show { width: min(84%, 340px); }
-  .grid { grid-template-columns: repeat(4, 1fr); font-size: 12px; } .three { gap: 8px; } .three figcaption { font-size: 12px; text-wrap: balance; line-height: 1.5; } .three b { font-size: 15px; }
+  .grid { grid-template-columns: repeat(4, 1fr); font-size: 12px; } .three { gap: 8px; } .two { gap: 8px; } .two figcaption { font-size: 12px; line-height: 1.5; text-wrap: balance; } .two b { font-size: 15px; } .three figcaption { font-size: 12px; text-wrap: balance; line-height: 1.5; } .three b { font-size: 15px; }
   .plus, .pair, .kind, .cards { grid-template-columns: 1fr; gap: 16px; } .kind .live { width: min(76%, 280px); margin: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .hero .live button::after { animation: none; } }

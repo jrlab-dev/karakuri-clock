@@ -6,6 +6,8 @@ const SAMPLES = [
   { name: 'もりの はとどけい', body: 'chalet', color: 'wood', sound: 'flute', song: 'haru', slots: { top: 'bird', in: 'dance', left: 'striker', right: 'rooster' }, order: ['top', 'left', 'right', 'body', 'in', 'base'] },
   { name: 'さくらの まるどけい', body: 'round', color: 'sakura', sound: 'box', song: 'canon', slots: { top: 'rooster', in: 'ball', left: 'striker', base: 'dance' }, order: ['body', 'in', 'left', 'top', 'base', 'right'] },
   { name: 'よぞらの とけいとう', body: 'tower', color: 'night', sound: 'bell', song: 'joy', slots: { top: 'striker', in: 'parade', left: 'wheel', right: 'bird', base: 'smith' }, order: ['base', 'left', 'right', 'body', 'in', 'top'] },
+  { name: 'いまの だえんどけい', body: 'oval', color: 'wood', sound: 'box', song: 'canon', slots: { top: 'bird', in: 'dance', left: 'striker', right: 'rooster', base: 'ball' }, order: ['body', 'in', 'left', 'right', 'top', 'base'] },
+  { name: 'やまの えきどけい', body: 'maru', color: 'sky', sound: 'bell', song: 'joy', slots: { top: 'bird', in: 'dance', left: 'wood', right: 'striker', base: 'band' }, order: ['body', 'left', 'right', 'in', 'top', 'base'] },
 ];
 // 保存データが欠けていても、必ず組み立てられる形に整える。
 function tidy(d) {
@@ -106,10 +108,12 @@ function measure() {
 }
 new ResizeObserver(measure).observe($('stage'));
 // 時計についている押しボタン。動いている間は、押しても止まらず、始めからにもならない。
-let held = false, pushDepth = 0, letGo = 0;
+let held = false, pushDepth = 0, letGo = 0, peek = 0;
+// ふつうの時計は、しかけを えらぶ間だけ中身を見せる。
+const peeking = () => view === 'build' && tab === 'parts' && !show && BODIES[design.body].plain ? 1 : 0;
 function pushPlace() {
   const d = current(); if (!d || !fit.w) return;
-  const [x, y] = PUSH[d.body], size = Math.max(46, 40 * fit.s);
+  const [x, y] = pushSpot(d.body, peek), size = Math.max(46, 40 * fit.s);
   Object.assign($('push').style, { left: `${fit.x + x * fit.s}px`, top: `${fit.y + y * fit.s}px`, width: `${size}px`, height: `${size}px` });
 }
 function press() { held = true; clearTimeout(letGo); click(); }
@@ -130,7 +134,7 @@ function frame(at) {
   requestAnimationFrame(frame);
   if (view === 'shelf' || document.hidden || !fit.w) return;
   // 置き時計は長く開くので、演出がない間は描く回数を減らす。
-  if (standing && !show && !held && !pushDepth && at - drawnAt < 45) return;
+  if (standing && !show && !held && !pushDepth && at - drawnAt < (BODIES[current().body].plain ? 240 : 45)) return;
   drawnAt = at;
   const now = new Date(), d = current(); hourly(now);
   let t = show ? elapsed() : 0;
@@ -143,7 +147,8 @@ function frame(at) {
   if (standing && wall) drawWall(pen, fit.w, fit.h, shift, d, now, show, t); else drawRoom(pen, fit.w, fit.h, shift, d.body, now);
   pen.translate(shift.x, shift.y); pen.scale(fit.s, fit.s);
   pushDepth += ((held ? 1 : 0) - pushDepth) * (held ? 0.6 : 0.3); if (pushDepth < 0.01) pushDepth = 0;
-  drawClock(pen, d, now, show, t, calm.matches, pushDepth);
+  const want = peeking(); if (peek !== want) { peek = calm.matches || Math.abs(want - peek) < 0.01 ? want : peek + (want - peek) * 0.22; pushPlace(); }
+  drawClock(pen, d, now, show, t, calm.matches, pushDepth, peek);
   if (standing) {
     if (!show && (now.getHours() >= 21 || now.getHours() < 6)) { pen.setTransform(fit.dpr, 0, 0, fit.dpr, 0, 0); pen.fillStyle = 'rgba(8,8,22,.55)'; pen.fillRect(0, 0, fit.w, fit.h); }
     const silent = !audio || audio.state !== 'running'; if ($('stand-sound').hidden === silent) $('stand-sound').hidden = !silent;
@@ -156,6 +161,9 @@ const partPicture = (id, size = 54) => picture(size, size, (c) => { c.translate(
 const NOON = new Date(2026, 0, 1, 10, 9, 0);
 const clockPicture = (d, w, h, room) => picture(w, h, (c) => { const s = Math.min(w / 408, h / 566), f = { s, x: (w - 400 * s) / 2, y: (h - 560 * s) / 2 }; if (room) drawRoom(c, w, h, f, d.body, NOON); c.translate(f.x, f.y); c.scale(s, s); drawClock(c, d, NOON, null, 0, true); });
 
+// ふつうの時計は小さいので、えらぶ画面では大きく写す。
+const plainPicture = (id) => { const [y, z] = id === 'oval' ? [286, 0.25] : [278, 0.46]; return picture(100, 140, (c) => { c.translate(50, 70); c.scale(z, z); c.translate(-200, -y); drawClock(c, { ...design, body: id, slots: {} }, NOON, null, 0, true); }); };
+
 // 組み立て
 function put(key, part) {
   change(() => { design.slots[key] = part; });
@@ -166,7 +174,7 @@ function slotButtons() {
   const wrap = $('slots'), focus = document.activeElement && document.activeElement.dataset.slot; wrap.replaceChildren();
   if (tab !== 'parts' || view !== 'build') return;
   for (const key of SLOT_KEYS) {
-    const p = slotPlace(design.body, key), size = 100 * Math.min(1, p.s) * fit.s, id = design.slots[key];
+    const p = slotPlace(design.body, key), size = Math.max(36, 100 * Math.min(1, p.s) * fit.s), id = design.slots[key];
     const b = el('button', { type: 'button', className: `slot${id ? '' : ' empty'}${slot === key ? ' chosen' : ''}` }, el('span', { textContent: size < 52 ? '' : SLOT_NAMES[key] }));
     Object.assign(b.style, { left: `${fit.x + p.x * fit.s}px`, top: `${fit.y + p.y * fit.s}px`, width: `${size}px`, height: `${size}px` });
     b.dataset.slot = key; b.setAttribute('aria-label', `${SLOT_NAMES[key]}：${id ? PARTS[id].name : 'あき'}`); b.setAttribute('aria-pressed', slot === key);
@@ -211,7 +219,7 @@ const PAGE = 8;
 const trays = {
   body() {
     return [el('div', { className: 'grid bodies' }, ...Object.keys(BODIES).map((id) => pick(design.body === id, el('button', { onclick: () => change(() => { design.body = id; }) },
-      clockPicture({ ...design, body: id, slots: {} }, 100, 140), BODIES[id].name, el('small', { textContent: BODIES[id].trick })))))];
+      BODIES[id].plain ? plainPicture(id) : clockPicture({ ...design, body: id, slots: {} }, 100, 140), BODIES[id].name, el('small', { textContent: BODIES[id].trick })))))];
   },
   parts() {
     const grid = el('div', { className: 'grid parts' }, ...PART_ORDER.slice(page * PAGE, page * PAGE + PAGE).map((id) => {
