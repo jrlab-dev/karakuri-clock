@@ -50,11 +50,7 @@ function drawClock(c, design, date, show, t, still, down = 0, peek = 0) {
   const place = (key) => slotPlace(body, key, open);
   const tick = still ? 0 : Math.sin(date.getTime() / 1000 * Math.PI);
   const raw = (key) => (x) => withCast(slots[key], design.cast, () => PARTS[slots[key]].draw(x, partState(show, key, t, still)));
-  // なかの出番が扉より先なら、閉じたまま時計がゆれる。
-  const inAct = show && show.acts.in, hidden = inAct && t > inAct.at && t < inAct.until && open < 0.05;
   c.save();
-  if (hidden && !still) { c.translate(200, 300); c.rotate(Math.sin(t * 22) * 0.007); c.translate(-200, -300); }
-
   if (show) drawSunrise(c, show, t, place, still);
   const paint = { chalet: drawChalet, round: drawRound, tower: drawTower, oval: drawOval, maru: drawMaru }[body];
   paint(c, { color: design.color, slots, date, show, t, still, open, peek, raw, place, down, tick });

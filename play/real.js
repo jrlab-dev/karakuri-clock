@@ -52,7 +52,7 @@ function gem(c, x, y, r, color, v = 0) {
   disc(c, x, y, r * 1.24, brass(c, x, y, r)); disc(c, x, y, r, color);
   for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + 0.2, b = a + TAU / 8, l = Math.sin(a * 2 + 1 + v * 1.7); c.beginPath(); c.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); c.lineTo(x + Math.cos(b) * r, y + Math.sin(b) * r); c.lineTo(x + Math.cos(b) * r * 0.5, y + Math.sin(b) * r * 0.5); c.lineTo(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5); c.closePath(); c.fillStyle = l > 0 ? `rgba(255,255,255,${l * 0.6})` : `rgba(10,5,30,${-l * 0.42})`; c.fill(); }
   disc(c, x, y, r * 0.5, slant(c, x - r * 0.4, y - r * 0.5, x + r * 0.4, y + r * 0.5, ['rgba(255,255,255,.75)', 'rgba(255,255,255,.08)', 'rgba(0,0,20,.25)']));
-  const g = Math.max(0, Math.sin(v * 2.3 + x * 0.3 + y * 0.2)) ** 8; if (g > 0.03) { c.globalAlpha = g; star(c, x - r * 0.3, y - r * 0.35, r * 1.3, '#fff', 4); c.globalAlpha = 1; }
+  const g = Math.max(0, Math.sin(v * 2.3 + x * 0.3 + y * 0.2)) ** 8; if (g > 0.03) { c.save(); c.globalAlpha *= g * 0.55; star(c, x - r * 0.3, y - r * 0.35, r * 0.85, '#fff', 4); c.restore(); }
 }
 // 光の粒は一度だけ描いて使い回す。
 let spark = null;
@@ -108,6 +108,8 @@ function handSet(c, x, y, r, ink, date, alpha, spade) {
     else {
       const half = (d) => spade ? [[0, r * 0.12], [d * W * 0.5, r * 0.12], [d * W * 0.42, -L * 0.56], [d * W * 1.7, -L * 0.7], [d * W * 0.5, -L * 0.86], [0, -L]] : [[0, r * 0.14], [d * W * 0.62, r * 0.14], [d * W * 0.44, -L], [0, -L]];
       shape(c, half(1).concat(half(-1).reverse()), ink); c.shadowColor = 'transparent'; shape(c, half(-1), 'rgba(255,255,255,.2)');
+      // 金のふち。文字板が開いて奥が暗くても、針が読める。
+      if (spade) { c.beginPath(); half(1).concat(half(-1).reverse()).forEach((p) => c.lineTo(...p)); c.closePath(); c.lineJoin = 'round'; c.lineWidth = Math.max(0.9, r * 0.013); c.strokeStyle = '#efcf86'; c.stroke(); }
     } c.restore(); });
   one(h * TAU / 12, 0.52, 0.062); one(m * TAU / 60, 0.78, 0.047); one(s * TAU / 60, 0.8, 0.008, true);
   cast(c, 'rgba(30,14,8,.4)', 2, 1, 1.6, () => disc(c, 0, 0, r * 0.062, brass(c, 0, 0, r * 0.06))); disc(c, 0, 0, r * 0.024, '#5b3512'); c.restore();
@@ -205,7 +207,8 @@ function ovalScene(c, o, rest) {
     c.fillStyle = slant(c, OD.x, 0, OD.x + s * 3, 0, ['#8a5a1c', '#fff0b5', '#b27a2a']); c.fillRect(s > 0 ? OD.x : OD.x - 2.6, OD.y - OD.r, 2.6, OD.r * 2);
   });
   c.restore();
-  if (!rest) handSet(c, OD.x, OD.y, OD.r - 3, m.ink, o.date, 1 - open * 1.2, true); hourLights(c, o, OD.x, OD.y, 92.5);
+  // 開くのは文字板だけ。針は真ん中の軸に残り、時を指しつづける。
+  if (!rest) handSet(c, OD.x, OD.y, OD.r - 3, m.ink, o.date, 1, true); hourLights(c, o, OD.x, OD.y, 92.5);
   layer(c, `${id} frame`, (x) => { glassOver(x, OV.x, OV.y, 168, 216); ovalFrame(x, m); });
   if (open > 0) for (let i = 0; i < 40; i++) { const a = i * TAU / 40; glow(c, OV.x + Math.sin(a) * 168, OV.y + Math.cos(a) * 216, 1.7, open * (still ? 0.4 + i % 2 * 0.5 : 0.35 + 0.6 * Math.max(0, Math.sin(v * 5 - i * TAU / 5)))); }
   if (!rest) drawPush(c, 'oval', o.down);

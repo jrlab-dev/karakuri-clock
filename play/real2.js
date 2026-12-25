@@ -198,7 +198,7 @@ function drawRound(c, o) {
   c.restore();
   layer(c, `round ${o.color} rim`, (x) => { glassOver(x, X, Y, 124, 124); brassRing(x, X, Y, 139, 139, 3); frameRing(x, X, Y, 136.6, 136.6, 11.4, { frame: m.dark, burl: base.burl && [m.dark[0], m.dark[2]] }); brassRing(x, X, Y, 126, 126, 3.4, true); for (let i = 0; i < 24; i++) bead(x, X + Math.sin(i * TAU / 24) * 131, Y + Math.cos(i * TAU / 24) * 131, 2.6, GOLD); });
   if (open > 0) for (let i = 0; i < 24; i++) glow(c, X + Math.sin(i * TAU / 24) * 131, Y + Math.cos(i * TAU / 24) * 131, 2, open * (still ? 0.4 + i % 2 * 0.5 : 0.35 + 0.6 * Math.max(0, Math.sin(v * 5 - i * TAU / 4))));
-  dialTime(c, o, X, Y, 122, 1 - open * 1.2); drawPush(c, 'round', o.down);
+  dialTime(c, o, X, Y, 122); drawPush(c, 'round', o.down);
 }
 
 // とけいとう：れんがの塔。上の時計がせり上がり、機械室が見える。

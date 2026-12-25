@@ -102,10 +102,13 @@ function nextText(now) {
 const canvas = $('clock'), pen = canvas.getContext('2d');
 function measure() {
   const r = $('stage').getBoundingClientRect(), dpr = Math.min(3, devicePixelRatio || 1);
-  canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+  const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
   const s = Math.min(r.width / 408, r.height / 566); fit = { s, x: (r.width - 400 * s) / 2, y: (r.height - 560 * s) / 2 + 2 * s, w: r.width, h: r.height, dpr };
   slotButtons(); pushPlace();
+  // 大きさを変えると絵が消えるので、画面に出る前にその場で描き直す。
+  if (drawnAt && fit.w && view !== 'shelf') draw(performance.now());
 }
+let drawnAt = 0, dim = 0;
 new ResizeObserver(measure).observe($('stage'));
 // 時計についている押しボタン。動いている間は、押しても止まらず、始めからにもならない。
 let held = false, pushDepth = 0, letGo = 0, peek = 0;
@@ -129,13 +132,16 @@ function click() {
 $('push').onpointerdown = (e) => { if (!e.button) press(); };
 for (const type of ['pointerup', 'pointercancel', 'pointerleave']) $('push').addEventListener(type, release);
 $('push').onclick = (e) => { e.stopPropagation(); if (!e.detail) { press(); release(); } if (!show) start(current(), new Date().getHours()); };
-let drawnAt = 0;
+const asleep = () => { const h = new Date().getHours(); return standing && !show && (h >= 21 || h < 6) ? 1 : 0; };
 function frame(at) {
   requestAnimationFrame(frame);
   if (view === 'shelf' || document.hidden || !fit.w) return;
   // 置き時計は長く開くので、演出がない間は描く回数を減らす。
-  if (standing && !show && !held && !pushDepth && at - drawnAt < (BODIES[current().body].plain ? 240 : 45)) return;
-  drawnAt = at;
+  if (standing && !show && !held && !pushDepth && dim === asleep() && at - drawnAt < (BODIES[current().body].plain ? 240 : 45)) return;
+  draw(at);
+}
+function draw(at) {
+  const passed = Math.max(0, Math.min(200, at - drawnAt)); drawnAt = at;
   const now = new Date(), d = current(); hourly(now);
   let t = show ? elapsed() : 0;
   if (show && t >= show.end) { stop(); t = 0; }
@@ -147,10 +153,12 @@ function frame(at) {
   if (standing && wall) drawWall(pen, fit.w, fit.h, shift, d, now, show, t); else drawRoom(pen, fit.w, fit.h, shift, d.body, now);
   pen.translate(shift.x, shift.y); pen.scale(fit.s, fit.s);
   pushDepth += ((held ? 1 : 0) - pushDepth) * (held ? 0.6 : 0.3); if (pushDepth < 0.01) pushDepth = 0;
-  const want = peeking(); if (peek !== want) { peek = calm.matches || Math.abs(want - peek) < 0.01 ? want : peek + (want - peek) * 0.22; pushPlace(); }
+  const want = peeking(); if (peek !== want) { peek = calm.matches || Math.abs(want - peek) < 0.01 ? want : want + (peek - want) * Math.exp(-passed / 67); pushPlace(); }
   drawClock(pen, d, now, show, t, calm.matches, pushDepth, peek);
+  // 夜の置き時計は暗くしておき、からくりの前後で ゆっくり明るさを変える。
+  const rest = asleep(); dim = !standing || Math.abs(rest - dim) < 0.01 ? rest : rest + (dim - rest) * Math.exp(-passed / 600);
   if (standing) {
-    if (!show && (now.getHours() >= 21 || now.getHours() < 6)) { pen.setTransform(fit.dpr, 0, 0, fit.dpr, 0, 0); pen.fillStyle = 'rgba(8,8,22,.55)'; pen.fillRect(0, 0, fit.w, fit.h); }
+    if (dim) { pen.setTransform(fit.dpr, 0, 0, fit.dpr, 0, 0); pen.fillStyle = `rgba(8,8,22,${0.55 * dim})`; pen.fillRect(0, 0, fit.w, fit.h); }
     const silent = !audio || audio.state !== 'running'; if ($('stand-sound').hidden === silent) $('stand-sound').hidden = !silent;
   }
 }

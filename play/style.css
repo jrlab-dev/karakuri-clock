@@ -82,7 +82,10 @@ footer .main { flex: 1.35; font-size: 18px; }
 [data-view=show] #display-bar { display: flex; }
 .playing .tabs, .playing #tray { visibility: hidden; }
 .playing #display-next { display: none; }
-#display-bar p { min-height: 48px; }
+/* 字幕が出ても帯の高さを変えない。変わると時計の大きさまで動く。 */
+#display-bar > p { display: grid; grid-template-rows: 25px 34px; min-width: 0; align-items: center; justify-items: center; }
+#display-bar p b, #display-bar #caption { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#display-bar p span { line-height: 17px; }
 #display-bar button { flex: 1 1 auto; padding-inline: 5px; white-space: nowrap; }
 @media (max-width: 360px) { #display-bar button { font-size: 13px; } }
 #push { position: absolute; min-height: 0; padding: 0; transform: translate(-50%, -50%); background: transparent; border: 0; border-radius: 50%; box-shadow: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -152,7 +155,7 @@ dialog li small { display: block; font-weight: 500; }
   body { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(340px, 38%); }
   header { grid-column: 1 / -1; padding-block: 3px; } #stage { grid-row: 2 / 4; }
   #tools { border: 0; overflow-y: auto; } #display-bar { grid-row: 3; border: 0; }
-  [data-view=show] #stage { grid-column: 1 / -1; grid-row: 2; } [data-view=show] #display-bar { grid-column: 1 / -1; } [data-view=show] #display-bar p { flex: 2; }
+  [data-view=show] #stage { grid-column: 1 / -1; grid-row: 2; } [data-view=show] #display-bar { grid-column: 1 / -1; flex-wrap: nowrap; } [data-view=show] #display-bar > p { flex: 1 1 0; } #display-bar button { flex: 0 0 auto; padding-inline: 14px; }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 639px) { .grid.bodies canvas { width: 52px; height: 73px; } }
 @media (min-aspect-ratio: 1/1) and (min-height: 640px) {
