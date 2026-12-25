@@ -62,8 +62,8 @@ function withCast(part, cast, paint) { const old = { ...playing }; Object.assign
 const guest = (who, part = playing.part) => pals[playing.cast[`${part}.${who}`]];
 // なかまの絵を、x を中心に、bottom を下の端にして枠へ収める。
 function paintPal(c, pal, x, bottom, w, h, turn = 0, stretch = 0) {
-  const k = Math.min(w / pal.img.width, h / pal.img.height), W = pal.img.width * k, H = pal.img.height * k;
-  c.save(); c.translate(x, bottom); c.rotate(turn); c.scale(1 - stretch * 0.5, 1 + stretch); c.imageSmoothingQuality = 'high'; c.drawImage(pal.img, -W / 2, -H, W, H); c.restore();
+  const k = Math.min(w / pal.img.width, h / pal.img.height) * (pal.scale || 1), W = pal.img.width * k, H = pal.img.height * k;
+  c.save(); c.translate(x, bottom - (pal.kind === 'face' ? (h - H) / 2 : 0)); c.rotate(turn); c.scale(1 - stretch * 0.5, 1 + stretch); c.imageSmoothingQuality = 'high'; c.drawImage(pal.img, -W / 2, -H, W, H); c.restore();
 }
 function animal(c, name, hands = [[-11, -8], [11, -8]], squash = 0) {
   const a = animals[name], pal = guest(name);
